@@ -1,7 +1,7 @@
 [versions]
 # Project versions
-scala = "2.12"
-scala-specific = "2.12.19"
+# Note: Scala versions are configured via scalaBinaryVersion property in gradle.properties
+# Dependencies use ${scalaBinaryVersion} and ${scalaFullVersion} placeholders
 spark = "3.5.6"
 spark-major = "3.5"
 
@@ -17,6 +17,9 @@ jackson = "2.17.1"
 jackson-strict = "2.15.3"
 quicklens = "1.9.7"
 guava = "33.2.1-jre"
+
+# Scala compatibility
+scala-collection-compat = "2.14.0"
 
 # Test dependencies
 scalatest = "3.2.19"
@@ -95,38 +98,39 @@ pekko-http-jackson = "2.2.0"
 
 [libraries]
 # Scala
-scala-library = { module = "org.scala-lang:scala-library", version.ref = "scala-specific" }
+scala-library = { module = "org.scala-lang:scala-library", version = "${scalaFullVersion}" }
 
 # Core Spark
-spark-sql = { module = "org.apache.spark:spark-sql_2.12", version.ref = "spark" }
-spark-avro = { module = "org.apache.spark:spark-avro_2.12", version.ref = "spark" }
-spark-protobuf = { module = "org.apache.spark:spark-protobuf_2.12", version.ref = "spark" }
-spark-mllib = { module = "org.apache.spark:spark-mllib_2.12", version.ref = "spark" }
-spark-sql-kafka = { module = "org.apache.spark:spark-sql-kafka-0-10_2.12", version.ref = "spark" }
-spark-hadoop-cloud = { module = "org.apache.spark:spark-hadoop-cloud_2.12", version.ref = "spark" }
+spark-sql = { module = "org.apache.spark:spark-sql_${scalaBinaryVersion}", version.ref = "spark" }
+spark-avro = { module = "org.apache.spark:spark-avro_${scalaBinaryVersion}", version.ref = "spark" }
+spark-protobuf = { module = "org.apache.spark:spark-protobuf_${scalaBinaryVersion}", version.ref = "spark" }
+spark-mllib = { module = "org.apache.spark:spark-mllib_${scalaBinaryVersion}", version.ref = "spark" }
+spark-sql-kafka = { module = "org.apache.spark:spark-sql-kafka-0-10_${scalaBinaryVersion}", version.ref = "spark" }
+spark-hadoop-cloud = { module = "org.apache.spark:spark-hadoop-cloud_${scalaBinaryVersion}", version.ref = "spark" }
 
 # Jackson
 jackson-dataformat-yaml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml", version.ref = "jackson" }
-jackson-module-scala = { module = "com.fasterxml.jackson.module:jackson-module-scala_2.12", version.ref = "jackson" }
+jackson-module-scala = { module = "com.fasterxml.jackson.module:jackson-module-scala_${scalaBinaryVersion}", version.ref = "jackson" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson-strict" }
 jackson-dataformat-yaml-strict = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml", version.ref = "jackson-strict" }
-jackson-module-scala-strict = { module = "com.fasterxml.jackson.module:jackson-module-scala_2.12", version.ref = "jackson-strict" }
+jackson-module-scala-strict = { module = "com.fasterxml.jackson.module:jackson-module-scala_${scalaBinaryVersion}", version.ref = "jackson-strict" }
 jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson-strict" }
 jackson-datatype-joda = { module = "com.fasterxml.jackson.datatype:jackson-datatype-joda", version.ref = "jackson-strict" }
 
 # Core libraries
-quicklens = { module = "com.softwaremill.quicklens:quicklens_2.12", version.ref = "quicklens" }
+quicklens = { module = "com.softwaremill.quicklens:quicklens_${scalaBinaryVersion}", version.ref = "quicklens" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
+scala-collection-compat = { module = "org.scala-lang.modules:scala-collection-compat_${scalaBinaryVersion}", version.ref = "scala-collection-compat" }
 
 # Database connectors
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 mysql = { module = "com.mysql:mysql-connector-j", version.ref = "mysql" }
-cassandra-connector = { module = "com.datastax.spark:spark-cassandra-connector_2.12", version.ref = "cassandra-connector" }
+cassandra-connector = { module = "com.datastax.spark:spark-cassandra-connector_${scalaBinaryVersion}", version.ref = "cassandra-connector" }
 bigquery-connector = { module = "com.google.cloud.spark:spark-3.5-bigquery", version.ref = "bigquery-connector" }
 
 # File formats
-iceberg-spark = { module = "org.apache.iceberg:iceberg-spark-runtime-3.5_2.12", version.ref = "iceberg" }
-delta-spark = { module = "io.delta:delta-spark_2.12", version.ref = "delta" }
+iceberg-spark = { module = "org.apache.iceberg:iceberg-spark-runtime-3.5_${scalaBinaryVersion}", version.ref = "iceberg" }
+delta-spark = { module = "io.delta:delta-spark_${scalaBinaryVersion}", version.ref = "delta" }
 avro = { module = "org.apache.avro:avro", version.ref = "avro" }
 parquet-jackson = { module = "org.apache.parquet:parquet-jackson", version.ref = "parquet-jackson" }
 
@@ -181,24 +185,24 @@ openmetadata-client = { module = "org.open-metadata:openmetadata-java-client", v
 hadoop-bare-naked = { module = "com.globalmentor:hadoop-bare-naked-local-fs", version.ref = "hadoop-bare-naked" }
 json-schema-validator = { module = "com.networknt:json-schema-validator", version.ref = "json-schema-validator" }
 joda-time = { module = "joda-time:joda-time", version.ref = "joda-time" }
-pureconfig = { module = "com.github.pureconfig:pureconfig_2.12", version.ref = "pureconfig" }
-scala-xml-full = { module = "org.scala-lang.modules:scala-xml_2.12", version.ref = "scala-xml-full" }
+pureconfig = { module = "com.github.pureconfig:pureconfig_${scalaBinaryVersion}", version.ref = "pureconfig" }
+scala-xml-full = { module = "org.scala-lang.modules:scala-xml_${scalaBinaryVersion}", version.ref = "scala-xml-full" }
 
 # Pekko (Akka fork)
-pekko-http = { module = "org.apache.pekko:pekko-http_2.12", version.ref = "pekko-http" }
-pekko-stream = { module = "org.apache.pekko:pekko-stream_2.12", version.ref = "pekko-stream" }
-pekko-actor-typed = { module = "org.apache.pekko:pekko-actor-typed_2.12", version.ref = "pekko-actor" }
-pekko-http-jackson = { module = "com.github.pjfanning:pekko-http-jackson_2.12", version.ref = "pekko-http-jackson" }
+pekko-http = { module = "org.apache.pekko:pekko-http_${scalaBinaryVersion}", version.ref = "pekko-http" }
+pekko-stream = { module = "org.apache.pekko:pekko-stream_${scalaBinaryVersion}", version.ref = "pekko-stream" }
+pekko-actor-typed = { module = "org.apache.pekko:pekko-actor-typed_${scalaBinaryVersion}", version.ref = "pekko-actor" }
+pekko-http-jackson = { module = "com.github.pjfanning:pekko-http-jackson_${scalaBinaryVersion}", version.ref = "pekko-http-jackson" }
 
 # Test libraries
-scalatest = { module = "org.scalatest:scalatest_2.12", version.ref = "scalatest" }
-scalatestplus-junit = { module = "org.scalatestplus:junit-5-11_2.12", version.ref = "scalatestplus-junit" }
-scalamock = { module = "org.scalamock:scalamock_2.12", version.ref = "scalamock" }
-mockito-scala = { module = "org.mockito:mockito-scala_2.12", version.ref = "mockito-scala" }
-testcontainers-scala = { module = "com.dimafeng:testcontainers-scala_2.12", version.ref = "testcontainers-scala" }
-pekko-actor-testkit = { module = "org.apache.pekko:pekko-actor-testkit-typed_2.12", version.ref = "pekko-actor" }
-scala-xml = { module = "org.scala-lang.modules:scala-xml_2.12", version.ref = "scala-xml" }
-scala-xml-test = { module = "org.scala-lang.modules:scala-xml_2.12", version.ref = "scala-xml-test" }
+scalatest = { module = "org.scalatest:scalatest_${scalaBinaryVersion}", version.ref = "scalatest" }
+scalatestplus-junit = { module = "org.scalatestplus:junit-5-11_${scalaBinaryVersion}", version.ref = "scalatestplus-junit" }
+scalamock = { module = "org.scalamock:scalamock_${scalaBinaryVersion}", version.ref = "scalamock" }
+mockito-scala = { module = "org.mockito:mockito-scala_${scalaBinaryVersion}", version.ref = "mockito-scala" }
+testcontainers-scala = { module = "com.dimafeng:testcontainers-scala_${scalaBinaryVersion}", version.ref = "testcontainers-scala" }
+pekko-actor-testkit = { module = "org.apache.pekko:pekko-actor-testkit-typed_${scalaBinaryVersion}", version.ref = "pekko-actor" }
+scala-xml = { module = "org.scala-lang.modules:scala-xml_${scalaBinaryVersion}", version.ref = "scala-xml" }
+scala-xml-test = { module = "org.scala-lang.modules:scala-xml_${scalaBinaryVersion}", version.ref = "scala-xml-test" }
 junit-platform-engine = { module = "org.junit.platform:junit-platform-engine", version.ref = "junit-platform" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform" }
 

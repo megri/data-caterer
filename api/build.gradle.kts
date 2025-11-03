@@ -11,7 +11,7 @@ val apiArtifactId: String by project
 project.base.archivesName.set(apiArtifactId)
 
 plugins {
-    scala
+    id("scala-cross-compile")
     `java-library`
     `maven-publish`
     signing
@@ -53,6 +53,9 @@ dependencies {
     api(libs.quicklens) {
         exclude(group = "org.scala-lang")
     }
+    api(libs.scala.collection.compat) {
+        exclude(group = "org.scala-lang")
+    }
 }
 
 testing {
@@ -92,22 +95,10 @@ tasks.test {
     }
 }
 
+// Source sets are configured by scala-cross-compile plugin
+// Only need to configure test resources
 sourceSets {
-    main {
-        scala {
-            setSrcDirs(listOf("src/main/scala", "src/main/java"))
-        }
-        java {
-            setSrcDirs(emptyList<String>())
-        }
-    }
     test {
-        scala {
-            setSrcDirs(listOf("src/test/scala", "src/test/java"))
-        }
-        java {
-            setSrcDirs(emptyList<String>())
-        }
         resources {
             setSrcDirs(listOf("src/test/resources"))
         }

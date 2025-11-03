@@ -7,7 +7,7 @@
  * This project uses @Incubating APIs which are subject to change.
  */
 plugins {
-    scala
+    id("scala-cross-compile")
     application
 
     alias(libs.plugins.scoverage) apply false
@@ -51,6 +51,9 @@ configurations {
 dependencies {
     basicImpl(project(":api"))
     basicImpl(libs.scala.library)
+    basicImpl(libs.scala.collection.compat) {
+        exclude(group = "org.scala-lang")
+    }
     basicImpl(libs.spark.sql) {
         exclude(group = "com.google.protobuf")
         exclude(module = "aircompressor")
