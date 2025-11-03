@@ -938,7 +938,7 @@ class ValidationConfigurationBuilderTest extends AnyFunSuite {
     assert(result.validationPreFilterBuilders.head.isLeft)
     assert(result.validationPreFilterBuilders.head.left.exists(_.validation.isInstanceOf[ExpressionValidation]))
     assert(result.validationPreFilterBuilders(1).isRight)
-    assert(result.validationPreFilterBuilders(1).right.exists(_ == ConditionType.OR))
+    assert(result.validationPreFilterBuilders(1).exists(_ == ConditionType.OR))
     assert(result.validationPreFilterBuilders.last.isLeft)
     assert(result.validationPreFilterBuilders.last.left.exists(_.validation.isInstanceOf[ExpressionValidation]))
   }

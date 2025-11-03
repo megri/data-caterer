@@ -68,7 +68,7 @@ class JmsSinkProcessorTest extends SparkSuite with MockFactory {
     val jmsSinkProcessor = JmsSinkProcessor.createConnections(mockMessageProducer, mockSession, mockConnection, step.copy(fields = fields))
 
     val innerRow = new GenericRowWithSchema(Array("account-id", "abc123".getBytes), headerKeyValueStruct)
-    val mockRow = new GenericRowWithSchema(Array("some_value", "url", 4, mutable.WrappedArray.make(Array(innerRow))), structWithHeader)
+    val mockRow = new GenericRowWithSchema(Array("some_value", "url", 4, mutable.ArraySeq(innerRow)), structWithHeader)
     val mockMessage = mock[TestTextMessage]
     (mockSession.createTextMessage(_: String)).expects("some_value").once().returns(mockMessage)
     (mockMessage.setStringProperty(_: String, _: String)).expects("account-id", "abc123").once()

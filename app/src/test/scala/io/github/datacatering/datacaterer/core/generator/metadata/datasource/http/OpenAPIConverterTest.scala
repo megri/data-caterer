@@ -10,7 +10,7 @@ import io.swagger.v3.oas.models.servers.Server
 import io.swagger.v3.oas.models.{Components, OpenAPI, Operation}
 import org.scalatest.funsuite.AnyFunSuite
 
-import scala.collection.JavaConverters.seqAsJavaListConverter
+import scala.jdk.CollectionConverters._
 
 class OpenAPIConverterTest extends AnyFunSuite {
 

@@ -14,7 +14,7 @@ import org.scalamock.scalatest.MockFactory
 import org.scalatest.matchers.must.Matchers.defined
 import org.scalatest.matchers.should.Matchers.convertToAnyShouldWrapper
 
-import scala.jdk.CollectionConverters.seqAsJavaListConverter
+import scala.jdk.CollectionConverters._
 import scala.language.postfixOps
 
 class OpenMetadataDataSourceMetadataTest extends SparkSuite with Matchers with MockFactory {

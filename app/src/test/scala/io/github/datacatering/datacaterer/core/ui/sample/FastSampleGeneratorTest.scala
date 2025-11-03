@@ -465,7 +465,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
       val result = FastSampleGenerator.generateFromPlanStep("test-plan", "test_task", "test_task", Some(5), true)
 
       result.isRight shouldBe true
-      val (step, responseWithDf) = result.right.get
+      val (step, responseWithDf) = result.toOption.get
 
       step.name shouldBe "test_task"
       responseWithDf.response.success shouldBe true
@@ -521,7 +521,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
       val result = FastSampleGenerator.generateFromPlanTask("multi-step-plan", "csv_task", Some(3), true)
 
       result.isRight shouldBe true
-      val samples = result.right.get
+      val samples = result.toOption.get
 
       samples should have size 1
       samples.keys.head should include("multi-step-plan/csv_task")
@@ -588,7 +588,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
       val result = FastSampleGenerator.generateFromPlan("full-plan", Some(2), true)
 
       result.isRight shouldBe true
-      val samples = result.right.get
+      val samples = result.toOption.get
 
       samples should have size 2
       samples.keys should contain allOf("full-plan/task1", "full-plan/task2")
@@ -610,7 +610,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
     val result = FastSampleGenerator.generateFromPlan("nonexistent-plan", Some(5), true)
 
     result.isLeft shouldBe true
-    val error = result.left.get
+    val error = result.swap.toOption.get
     error.code shouldBe "GENERATION_ERROR"
     error.message should include("Plan not found")
   }
@@ -649,7 +649,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
       val result = FastSampleGenerator.generateFromPlanStep("error-test-plan", "nonexistent_task", "step", Some(5), true)
 
       result.isLeft shouldBe true
-      val error = result.left.get
+      val error = result.swap.toOption.get
       error.code shouldBe "GENERATION_ERROR"
       error.message should include("not found")
     } finally {
@@ -767,7 +767,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
         planDirectory = Some(planDir.toString), taskDirectory = Some(taskDir.toString))
 
       planResult.isRight shouldBe true
-      val planSamples = planResult.right.get
+      val planSamples = planResult.toOption.get
 
       planSamples should have size 2
       planSamples.keys should contain allOf("foreign_key_test_plan/accounts", "foreign_key_test_plan/transactions")
@@ -806,7 +806,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
         planDirectory = Some(planDir.toString), taskDirectory = Some(taskDir.toString))
 
       taskResult.isRight shouldBe true
-      val taskSamples = taskResult.right.get
+      val taskSamples = taskResult.toOption.get
 
       taskSamples should have size 1
       val (_, taskTransactionsResponse) = taskSamples.values.head
@@ -910,7 +910,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
         planDirectory = Some(planDir.toString), taskDirectory = Some(taskDir.toString))
 
       planResult.isRight shouldBe true
-      val planSamples = planResult.right.get
+      val planSamples = planResult.toOption.get
 
       planSamples should have size 2
 
@@ -1004,7 +1004,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
         planDirectory = Some(planDir.toString), taskDirectory = Some(taskDir.toString))
 
       stepResult.isRight shouldBe true
-      val (step, response) = stepResult.right.get
+      val (step, response) = stepResult.toOption.get
 
       response.response.success shouldBe true
       response.response.metadata shouldBe defined
@@ -1016,7 +1016,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
       val stepNameResult = FastSampleGenerator.generateFromStepName("accounts", Some(3), fastMode = true)
 
       stepNameResult.isRight shouldBe true
-      val (_, stepNameResponse) = stepNameResult.right.get
+      val (_, stepNameResponse) = stepNameResult.toOption.get
 
       stepNameResponse.response.success shouldBe true
       stepNameResponse.response.metadata.get.relationshipsEnabled shouldBe false
@@ -1146,7 +1146,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
         planDirectory = Some(Paths.get(s"$INSTALL_DIRECTORY/plan").toString), taskDirectory = Some(Paths.get(s"$INSTALL_DIRECTORY/task").toString))
 
       planResult.isRight shouldBe true
-      val planSamples = planResult.right.get
+      val planSamples = planResult.toOption.get
 
       planSamples should have size 3
       planSamples.keys should contain allOf(
@@ -1224,7 +1224,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
         planDirectory = Some(Paths.get(s"$INSTALL_DIRECTORY/plan").toString), taskDirectory = Some(Paths.get(s"$INSTALL_DIRECTORY/task").toString))
 
       result.isRight shouldBe true
-      val samples = result.right.get
+      val samples = result.toOption.get
 
       val customersData = samples("fk_validation_plan/customers")._2.response.sampleData.get
       val accountsData = samples("fk_validation_plan/accounts")._2.response.sampleData.get
@@ -1278,7 +1278,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
         planDirectory = Some(Paths.get(s"$INSTALL_DIRECTORY/plan").toString), taskDirectory = Some(Paths.get(s"$INSTALL_DIRECTORY/task").toString))
 
       result.isRight shouldBe true
-      val samples = result.right.get
+      val samples = result.toOption.get
 
       val bigStepData = samples("large_count_plan/big_step")._2.response.sampleData.get
 
@@ -1329,7 +1329,7 @@ class FastSampleGeneratorTest extends SparkSuite with Matchers with BeforeAndAft
         planDirectory = Some(Paths.get(s"$INSTALL_DIRECTORY/plan").toString), taskDirectory = Some(Paths.get(s"$INSTALL_DIRECTORY/task").toString))
 
       result.isRight shouldBe true
-      val samples = result.right.get
+      val samples = result.toOption.get
       val testStepData = samples("oversized_request_plan/test_step")._2.response.sampleData.get
 
       // Should be capped to MAX_SAMPLE_SIZE (100)

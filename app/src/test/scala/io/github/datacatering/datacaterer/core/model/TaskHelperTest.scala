@@ -123,7 +123,7 @@ class TaskHelperTest extends AnyFunSuite {
       List()
     )
     class CurrentPlanRun extends PlanRun {
-      val jsonTask = task.name("test_source")
+      val jsonTask = this.task.name("test_source")
         .steps(
           step.name("step1").option(PATH -> "/tmp/data/json").count(count.records(1))
             .fields(field.name("account_id").regex("ACC[0-9]{8}"))

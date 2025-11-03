@@ -1,7 +1,7 @@
 package io.github.datacatering.transformer
 
 import java.nio.file.{Files, Paths}
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 
 /**
  * Example whole-file transformer that wraps JSON lines into a JSON array.

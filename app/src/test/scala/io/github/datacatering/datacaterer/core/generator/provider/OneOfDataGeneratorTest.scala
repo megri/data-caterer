@@ -18,7 +18,7 @@ class OneOfDataGeneratorTest extends AnyFunSuite {
     (1 to 20).foreach(_ => {
       val data = oneOfDataGenerator.generate
       assert(data.isInstanceOf[String])
-      assert(oneOfArray.contains(data))
+      assert(oneOfArray.contains(data.asInstanceOf[String]))
     })
   }
 
@@ -31,7 +31,7 @@ class OneOfDataGeneratorTest extends AnyFunSuite {
     (1 to 20).foreach(_ => {
       val data = oneOfDataGenerator.generate
       assert(data.isInstanceOf[String])
-      assert(oneOfArray.contains(data))
+      assert(oneOfArray.contains(data.asInstanceOf[String]))
     })
   }
 
@@ -45,7 +45,7 @@ class OneOfDataGeneratorTest extends AnyFunSuite {
     (1 to 20).foreach(_ => {
       val data = oneOfDataGenerator.generate
       assert(data.isInstanceOf[String])
-      assert(Array("started", "paused").contains(data))
+      assert(Array("started", "paused").contains(data.asInstanceOf[String]))
     })
   }
 
@@ -59,7 +59,7 @@ class OneOfDataGeneratorTest extends AnyFunSuite {
     (1 to 20).foreach(_ => {
       val data = oneOfDataGenerator.generate
       assert(data.isInstanceOf[String])
-      assert(Array("paused").contains(data))
+      assert(Array("paused").contains(data.asInstanceOf[String]))
     })
   }
 
@@ -73,7 +73,7 @@ class OneOfDataGeneratorTest extends AnyFunSuite {
     (1 to 20).foreach(_ => {
       val data = oneOfDataGenerator.generate
       assert(data.isInstanceOf[String])
-      assert(Array("started", "paused").contains(data))
+      assert(Array("started", "paused").contains(data.asInstanceOf[String]))
     })
   }
 
