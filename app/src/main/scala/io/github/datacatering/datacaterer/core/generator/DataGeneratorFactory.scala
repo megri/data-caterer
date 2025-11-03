@@ -136,8 +136,8 @@ class DataGeneratorFactory(faker: Faker, enableFastGeneration: Boolean = false)(
     )
     val transformPerCountExpr = df.columns ++ Array(s"TRANSFORM($PER_FIELD_COUNT_GENERATED, x -> NAMED_STRUCT($namedStruct)) AS $PER_FIELD_COUNT")
 
-    df.selectExpr(perCountGeneratedExpr: _*)
-      .selectExpr(transformPerCountExpr: _*)
+    df.selectExpr(perCountGeneratedExpr.toSeq: _*)
+      .selectExpr(transformPerCountExpr.toSeq: _*)
       .drop(PER_FIELD_COUNT_GENERATED, PER_FIELD_COUNT_GENERATED_NUM, RECORD_COUNT_GENERATOR_WEIGHT_FIELD)
   }
 

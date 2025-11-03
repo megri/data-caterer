@@ -1,7 +1,7 @@
 package io.github.datacatering.datacaterer.api.converter
 
 import java.util.Optional
-import scala.collection.JavaConverters.{collectionAsScalaIterableConverter, mapAsScalaMapConverter, seqAsJavaListConverter}
+import scala.jdk.CollectionConverters._
 
 object Converters {
 

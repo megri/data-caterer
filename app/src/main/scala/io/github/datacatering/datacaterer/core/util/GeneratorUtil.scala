@@ -11,6 +11,8 @@ import org.apache.spark.sql.functions.{col, expr}
 import org.apache.spark.sql.types.{ArrayType, DataType, LongType, StructField, StructType}
 import org.apache.spark.sql.{DataFrame, Row}
 
+import scala.collection.compat.immutable.ArraySeq
+
 object GeneratorUtil {
 
   private val LOGGER = Logger.getLogger(getClass.getName)
@@ -75,7 +77,7 @@ object GeneratorUtil {
 
   def zipWithIndex(df: DataFrame, colName: String): DataFrame = {
     df.sqlContext.createDataFrame(
-      df.rdd.zipWithIndex.map(ln =>
+      df.rdd.zipWithIndex().map(ln =>
         Row.fromSeq(ln._1.toSeq ++ Seq(ln._2))
       ),
       StructType(
@@ -243,7 +245,7 @@ object GeneratorUtil {
     if (level0.nonEmpty) {
       val existingColumns = resultDf.columns.map(c => s"`$c`")
       val level0Exprs = level0.map { case (name, expr, _) => s"($expr) AS `$name`" }
-      resultDf = resultDf.selectExpr((existingColumns ++ level0Exprs): _*)
+      resultDf = resultDf.selectExpr(ArraySeq.unsafeWrapArray(existingColumns ++ level0Exprs): _*)
     }
 
     // Apply level 1 expressions one at a time (they may have lateral dependencies)
@@ -257,10 +259,10 @@ object GeneratorUtil {
     val newColumns = df.schema.fields.map { field =>
       buildColumnWithSqlResolution(field, resultDf, sqlExpressions, arrayElementExpressions, identityPaths, tempNameByPath)
     }
-    
+
     // Step 3: Select the new columns
-    val finalDf = resultDf.select(newColumns: _*)
-    
+    val finalDf = resultDf.select(ArraySeq.unsafeWrapArray(newColumns): _*)
+
     // Step 4: Remove omitted fields from the final DataFrame
     val tempColumns = sqlExpressionsWithoutForeignKeys.map { case (path, _) => s"_temp_${path.replace(".", "_")}" }
     finalDf.drop(tempColumns: _*)

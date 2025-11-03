@@ -144,7 +144,7 @@ case class FieldInSetDataQuality() extends OpenMetadataDataQuality {
   override def getValidation(inputParams: Map[String, String], optFieldName: Option[String]): List[ValidationBuilder] = {
     val allowedValues = inputParams("allowedValues").split(",")
       .map(entry => entry.replace("\\\"", ""))
-    List(ValidationBuilder().field(optFieldName.get).in(allowedValues: _*))
+    List(ValidationBuilder().field(optFieldName.get).in(allowedValues.toSeq: _*))
   }
 }
 

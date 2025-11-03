@@ -75,7 +75,7 @@ object JmsSinkProcessor extends RealTimeSinkProcessor[(MessageProducer, Session,
   private def setAdditionalMessageProperties(row: Row, message: TextMessage): Unit = {
     val jmsPriority = getRowValue(row, REAL_TIME_PARTITION_FIELD, 4)
     message.setJMSPriority(jmsPriority)
-    val properties = getRowValue[mutable.WrappedArray[Row]](row, REAL_TIME_HEADERS_FIELD, mutable.WrappedArray.empty[Row])
+    val properties = getRowValue[mutable.ArraySeq[Row]](row, REAL_TIME_HEADERS_FIELD, mutable.ArraySeq.empty[Row])
       .map(row => {
         row.getAs[String]("key") -> row.getAs[Array[Byte]]("value")
       })

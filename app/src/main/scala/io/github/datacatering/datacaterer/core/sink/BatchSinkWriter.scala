@@ -259,7 +259,7 @@ class BatchSinkWriter(
     val partitionDf = stepOptions.get(PARTITIONS)
       .map(partitionNum => df.repartition(partitionNum.toInt)).getOrElse(df)
     stepOptions.get(PARTITION_BY)
-      .map(partitionCols => partitionDf.write.partitionBy(partitionCols.split(",").map(_.trim): _*))
+      .map(partitionCols => partitionDf.write.partitionBy(partitionCols.split(",").map(_.trim).toSeq: _*))
       .getOrElse(partitionDf.write)
   }
 
@@ -278,7 +278,7 @@ class BatchSinkWriter(
         val spt = partitionCols.split(",").map(c => col(c.trim))
 
         val partitionedDf = if (spt.length > 1) {
-          baseTable.partitionedBy(spt.head, spt.tail: _*)
+          baseTable.partitionedBy(spt.head, spt.tail.toSeq: _*)
         } else if (spt.length == 1) {
           baseTable.partitionedBy(spt.head)
         } else {

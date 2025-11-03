@@ -8,6 +8,7 @@ import io.github.datacatering.datacaterer.core.model.ForeignKeyWithGenerateAndDe
 import org.apache.log4j.Logger
 import org.apache.spark.sql.types.{ArrayType, DataType, Metadata, MetadataBuilder, StructField, StructType}
 
+import scala.collection.compat.immutable.ArraySeq
 import scala.language.implicitConversions
 
 
@@ -539,7 +540,7 @@ object DataFrameOmitUtil {
       
       if (projectedColumns.isEmpty) {
         // All fields are omitted - return empty DataFrame with no columns
-        df.limit(0).drop(df.columns: _*)
+        df.limit(0).drop(ArraySeq.unsafeWrapArray(df.columns): _*)
       } else {
         df.select(projectedColumns: _*)
       }
@@ -597,7 +598,7 @@ object DataFrameOmitUtil {
             Some(col(if (pathPrefix.isEmpty) field.name else fieldPath).alias(field.name))
         }
       }
-    }
+    }.toIndexedSeq
   }
   
   /**
@@ -645,7 +646,7 @@ object DataFrameOmitUtil {
             Some((field.name, col(fieldPath)))
         }
       }
-    }
+    }.toIndexedSeq
   }
   
   /**

@@ -20,11 +20,11 @@ import org.asynchttpclient.{AsyncHttpClient, DefaultAsyncHttpClientConfig, Liste
 import java.security.cert.X509Certificate
 import java.sql.Timestamp
 import java.time.Instant
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.X509TrustManager
 import scala.annotation.tailrec
-import scala.compat.java8.FutureConverters._
-import scala.concurrent.Await
+import scala.concurrent.{Await, Future, Promise}
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.duration.Duration
 import scala.util.{Failure, Success, Try}
@@ -37,6 +37,19 @@ object HttpSinkProcessor extends RealTimeSinkProcessor[Unit] with Serializable {
   var step: Step = _
   var http: AsyncHttpClient = buildClient
   implicit val httpResultEncoder: Encoder[HttpResult] = Encoders.kryo[HttpResult]
+
+  // Convert Java CompletableFuture to Scala Future
+  private def toScalaFuture[T](cf: CompletableFuture[T]): Future[T] = {
+    val promise = Promise[T]()
+    cf.whenComplete((result, error) => {
+      if (error != null) {
+        promise.failure(error)
+      } else {
+        promise.success(result)
+      }
+    })
+    promise.future
+  }
 
   override val expectedSchema: Map[String, String] = Map(
     REAL_TIME_URL_FIELD -> StringType.typeName,
@@ -98,8 +111,7 @@ object HttpSinkProcessor extends RealTimeSinkProcessor[Unit] with Serializable {
   }
 
   private def handleResponse(value: ListenableFuture[Response], request: Request, startTime: Timestamp): String = {
-    val futureResult = value.toCompletableFuture
-      .toScala
+    val futureResult = toScalaFuture(value.toCompletableFuture)
       .map(HttpResult.fromRequestAndResponse(startTime, request, _))
 
     futureResult.onComplete {

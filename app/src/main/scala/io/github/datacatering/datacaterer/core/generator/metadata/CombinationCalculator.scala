@@ -7,8 +7,7 @@ import net.datafaker.Faker
 import org.apache.log4j.Logger
 
 import java.util
-import scala.collection.JavaConverters.mapAsScalaMapConverter
-import scala.collection.convert.ImplicitConversions.`collection AsScalaIterable`
+import scala.jdk.CollectionConverters._
 
 object CombinationCalculator {
 
@@ -52,12 +51,12 @@ object CombinationCalculator {
   private def fetchNumValues(key: String, faker: Faker, baseMap: Map[String, util.List[String]] = Map()): BigInt = {
     val spt = key.toLowerCase.split("\\.")
     if (baseMap.nonEmpty) {
-      val expressionValues = baseMap(key).toList
+      val expressionValues = baseMap(key).asScala.toList
       if (containsFakerExpression(expressionValues)) {
         expressionValues.map(exp => {
           val allMatches = FAKER_EXPRESSION_REGEX.findAllMatchIn(exp).toList
           allMatches.map(expMatch => {
-            val mapMatch = baseMap(expMatch.group(1)).toList
+            val mapMatch = baseMap(expMatch.group(1)).asScala.toList
             if (containsFakerExpression(mapMatch)) {
               mapMatch.map(m => {
                 val innerMatch = FAKER_EXPRESSION_REGEX.findAllMatchIn(m).toList

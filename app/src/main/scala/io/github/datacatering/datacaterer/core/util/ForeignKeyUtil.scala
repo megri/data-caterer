@@ -14,6 +14,7 @@ import org.apache.spark.sql.types.{ArrayType, DataType, Metadata, MetadataBuilde
 import org.apache.spark.sql.{Column, DataFrame, Dataset}
 
 import scala.annotation.tailrec
+import scala.collection.compat.immutable.ArraySeq
 import scala.collection.mutable
 
 object ForeignKeyUtil {
@@ -361,7 +362,7 @@ object ForeignKeyUtil {
       LOGGER.debug(s"Removing flattened fields from final output: " +
         s"original-fields=${originalFieldNames.mkString(",")}, " +
         s"current-fields=${dfWithSqlExpressions.schema.fieldNames.mkString(",")}")
-      dfWithSqlExpressions.select(finalFieldNames.map(col): _*)
+      dfWithSqlExpressions.select(finalFieldNames.map(col).toSeq: _*)
     } else {
       dfWithSqlExpressions
     }
@@ -392,8 +393,8 @@ object ForeignKeyUtil {
             col(s"$structField.$fieldName").alias(fieldName)
           }
         }
-        
-        df.withColumn(structField, struct(updatedFields: _*))
+
+        df.withColumn(structField, struct(ArraySeq.unsafeWrapArray(updatedFields): _*))
       } else if (parts.length > 2) {
         // Handle deeper nesting (depth 3+)
         LOGGER.debug(s"Handling deep nested field update: path=$fieldPath")
@@ -451,7 +452,7 @@ object ForeignKeyUtil {
           col(s"$basePath.$fieldName").alias(fieldName)
         }
       }
-      struct(updatedFields: _*)
+      struct(ArraySeq.unsafeWrapArray(updatedFields): _*)
     } else {
       // We need to go deeper - build the intermediate struct
       val currentField = remainingPath(0)
@@ -467,7 +468,7 @@ object ForeignKeyUtil {
           col(s"$basePath.$fieldName").alias(fieldName)
         }
       }
-      struct(updatedFields: _*)
+      struct(ArraySeq.unsafeWrapArray(updatedFields): _*)
     }
   }
 
@@ -593,7 +594,7 @@ object ForeignKeyUtil {
   private def zipWithIndex(df: DataFrame): DataFrame = {
     if (!df.storageLevel.useMemory) df.cache()
     val allColumns = df.columns ++ Array("ROW_NUMBER() OVER (ORDER BY 1) AS _join_foreign_key")
-    df.selectExpr(allColumns: _*)
+    df.selectExpr(ArraySeq.unsafeWrapArray(allColumns): _*)
   }
 
   private def combineMetadata(sourceDf: DataFrame, sourceCols: List[String], targetDf: DataFrame, targetCols: List[String], df: DataFrame): DataFrame = {

@@ -8,7 +8,7 @@ import io.github.datacatering.datacaterer.core.util.ObjectMapperUtil
 import org.apache.log4j.Logger
 
 import java.io.File
-import scala.collection.JavaConverters.collectionAsScalaIterableConverter
+import scala.jdk.CollectionConverters._
 import scala.util.Try
 
 object ConfigParser {
@@ -50,7 +50,7 @@ object ConfigParser {
     SUPPORTED_CONNECTION_FORMATS.map(format => {
       val tryBaseConfig = Try(config.getConfig(format))
       tryBaseConfig.map(baseConfig => {
-        val connectionNames = baseConfig.root().keySet().asScala
+        val connectionNames = baseConfig.root().keySet().asScala.toSet
         connectionNames.flatMap(name => {
           baseConfig.getValue(name).valueType() match {
             case ConfigValueType.OBJECT =>

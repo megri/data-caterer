@@ -202,9 +202,9 @@ class RegexPatternParser extends RegexParsers {
 
     parseAll(pattern, cleaned) match {
       case parserSuccess: this.Success[_] => scala.util.Success(parserSuccess.get.asInstanceOf[RegexNode])
-      case NoSuccess(msg, next) =>
+      case failure: NoSuccess =>
         scala.util.Failure(new IllegalArgumentException(
-          s"Failed to parse regex '$input' at position ${next.pos}: $msg"
+          s"Failed to parse regex '$input' at position ${failure.next.pos}: ${failure.msg}"
         ))
     }
   }

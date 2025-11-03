@@ -8,7 +8,7 @@ import org.apache.log4j.Logger
 import org.apache.spark.sql.types.{ArrayType, DataType, MetadataBuilder, StringType, StructField, StructType}
 import org.reflections.Reflections
 
-import scala.collection.JavaConverters.asScalaSetConverter
+import scala.jdk.CollectionConverters._
 
 object ExpressionPredictor {
 

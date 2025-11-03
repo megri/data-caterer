@@ -8,7 +8,7 @@ import io.github.datacatering.datacaterer.api.model.Constants._
 import io.github.datacatering.datacaterer.api.model.{ArrayType, Count, DataType, DoubleType, Field, HeaderType, PerFieldCount, Step, StringType, Task, TaskSummary, TransformationConfig}
 
 import scala.annotation.varargs
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 
 /**
  * Builds a `TaskSummary` with optional `Task` information.
@@ -974,7 +974,7 @@ case class FieldBuilder(field: Field = Field()) {
       Array(this)
     } else {
       val first = values.get(0)
-      val rest = values.subList(1, values.size()).asScala
+      val rest = values.subList(1, values.size()).asScala.toSeq
       oneOfWeightedJava(first, rest: _*)
     }
   }

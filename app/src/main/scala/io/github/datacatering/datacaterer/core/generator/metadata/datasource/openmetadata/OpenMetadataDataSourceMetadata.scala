@@ -17,7 +17,7 @@ import org.openmetadata.client.model.{Column, Table}
 import org.openmetadata.schema.security.client.OpenMetadataJWTClientConfig
 import org.openmetadata.schema.services.connections.metadata.{AuthProvider, OpenMetadataConnection}
 
-import scala.jdk.CollectionConverters.asScalaBufferConverter
+import scala.jdk.CollectionConverters._
 
 case class OpenMetadataDataSourceMetadata(
                                            name: String,
@@ -39,7 +39,7 @@ case class OpenMetadataDataSourceMetadata(
       List(tablesClient.getTableByFQN(connectionConfig(OPEN_METADATA_TABLE_FQN), "", ""))
     } else {
       val listTablesQueryParams = new ListTablesQueryParams()
-      tablesClient.listTables(listTablesQueryParams).getData.asScala
+      tablesClient.listTables(listTablesQueryParams).getData.asScala.toList
     }
 
     allTables.map(table => {
@@ -54,7 +54,7 @@ case class OpenMetadataDataSourceMetadata(
       }
       val allOptions = readOptions ++ Map(METADATA_IDENTIFIER -> table.getFullyQualifiedName)
 
-      val fieldMetadata = table.getColumns.asScala.map(col => {
+      val fieldMetadata = table.getColumns.asScala.toList.map(col => {
         val dataType = dataTypeMapping(col)
         val (miscMetadata, dataTypeWithMisc) = getMiscMetadata(col, dataType)
         val description = if (col.getDescription == null) "" else col.getDescription
@@ -80,10 +80,10 @@ case class OpenMetadataDataSourceMetadata(
       LOGGER.error("Failed to retrieve test cases from OpenMetadata")
       throw FailedRetrieveOpenMetadataTestCasesException(listTestCases.getErrors.asScala.toList.map(_.toString))
     } else {
-      listTestCases.getData.asScala
+      listTestCases.getData.asScala.toList
         .filter(t => t.getEntityFQN.startsWith(dataSourceReadOptions(METADATA_IDENTIFIER)) && !t.getDeleted)
         .flatMap(testCase => {
-          val testParams = testCase.getParameterValues.asScala.map(testParam => {
+          val testParams = testCase.getParameterValues.asScala.toList.map(testParam => {
             (testParam.getName, testParam.getValue)
           }).toMap
           val optFieldName = testCase.getEntityFQN match {
@@ -114,10 +114,10 @@ case class OpenMetadataDataSourceMetadata(
 
       val nullMetadata = if (profile.getNullCount > 0) Map(IS_NULLABLE -> "true", ENABLED_NULL -> "true") else Map(IS_NULLABLE -> "false")
 
-      (minMaxMetadata ++ nullMetadata).map(x => (x._1, x._2.toString))
+      (minMaxMetadata ++ nullMetadata).map(x => (x._1, x._2.toString)).toMap
     } else Map()
 
-    (precisionScaleMeta ++ miscMetadata, updatedDataType)
+    ((precisionScaleMeta ++ miscMetadata).toMap, updatedDataType)
   }
 
   def dataTypeMapping(col: Column): DataType = {

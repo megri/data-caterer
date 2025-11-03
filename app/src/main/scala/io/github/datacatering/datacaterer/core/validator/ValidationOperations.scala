@@ -52,7 +52,7 @@ abstract class ValidationOps(validation: Validation) {
     val errorsAsMap = sampleErrors.map(ds => {
       ds.take(numErrorSamples)
         .map(r => {
-          val valuesMap = r.getValuesMap(ds.columns)
+          val valuesMap = r.getValuesMap(ds.columns.toIndexedSeq)
           valuesMap.flatMap(parseValueMap)
         })
     })
@@ -62,12 +62,12 @@ abstract class ValidationOps(validation: Validation) {
   private def parseValueMap[T](valMap: (String, T)): Map[String, Any] = {
     valMap._2 match {
       case genericRow: GenericRowWithSchema =>
-        val innerValueMap = genericRow.getValuesMap[T](genericRow.schema.fields.map(_.name))
+        val innerValueMap = genericRow.getValuesMap[T](genericRow.schema.fields.map(_.name).toIndexedSeq)
         Map(valMap._1 -> innerValueMap.flatMap(parseValueMap[T]))
-      case wrappedArray: mutable.WrappedArray[_] =>
+      case wrappedArray: mutable.ArraySeq[_] =>
         Map(valMap._1 -> wrappedArray.map {
           case genericRowWithSchema: GenericRowWithSchema =>
-            val innerValueMap = genericRowWithSchema.getValuesMap[T](genericRowWithSchema.schema.fields.map(_.name))
+            val innerValueMap = genericRowWithSchema.getValuesMap[T](genericRowWithSchema.schema.fields.map(_.name).toIndexedSeq)
             innerValueMap.flatMap(parseValueMap[T])
           case x => x
         })

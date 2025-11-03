@@ -7,7 +7,7 @@ import io.github.datacatering.datacaterer.core.exception.UnsupportedProtobufType
 import org.apache.log4j.Logger
 
 import java.io.{BufferedInputStream, FileInputStream}
-import scala.collection.JavaConverters.asScalaBufferConverter
+import scala.jdk.CollectionConverters._
 
 object ProtobufUtil {
 

@@ -8,7 +8,7 @@ import io.protostuff.compiler.model.{Message, ScalarFieldType, UserType}
 import io.protostuff.compiler.parser.{Importer, LocalFileReader}
 
 import java.nio.file.{Files, Path}
-import scala.jdk.CollectionConverters.iterableAsScalaIterableConverter
+import scala.jdk.CollectionConverters._
 
 object ProtobufParser {
 
@@ -38,7 +38,7 @@ object ProtobufParser {
 
   private def protoMessageToSchema(message: Message): List[Field] = {
     if (message.getFields != null && !message.getFields.isEmpty) {
-      val mappedFields = message.getFields.asScala.map(field => {
+      val mappedFields = message.getFields.asScala.toList.map(field => {
         val (dataType, opts) = field.getType match {
           case fieldType: ScalarFieldType =>
             val baseType = fieldType match {

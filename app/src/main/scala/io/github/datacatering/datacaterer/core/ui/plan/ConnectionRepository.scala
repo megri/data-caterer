@@ -9,7 +9,7 @@ import org.apache.pekko.actor.typed.scaladsl.Behaviors
 import org.apache.pekko.actor.typed.{ActorRef, Behavior, SupervisorStrategy}
 
 import java.nio.file.{Files, Path, StandardOpenOption}
-import scala.collection.JavaConverters.asScalaIteratorConverter
+import scala.jdk.CollectionConverters._
 import scala.util.{Failure, Success, Try}
 
 

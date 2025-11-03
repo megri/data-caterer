@@ -64,7 +64,7 @@ object ConfigurationMapper {
       c._1 match {
         case CONFIG_ALERT_TRIGGER_ON => conf.alertTriggerOn(c._2)
         case CONFIG_ALERT_SLACK_TOKEN => conf.slackAlertToken(c._2)
-        case CONFIG_ALERT_SLACK_CHANNELS => conf.slackAlertChannels(c._2.split(",").map(_.trim): _*)
+        case CONFIG_ALERT_SLACK_CHANNELS => conf.slackAlertChannels(c._2.split(",").map(_.trim).toSeq: _*)
         case _ =>
           LOGGER.warn(s"Unexpected alert configuration key, key=${c._1}")
           conf

@@ -1,6 +1,6 @@
 package io.github.datacatering.datacaterer.api.model
 
-import scala.collection.JavaConverters.iterableAsScalaIterableConverter
+import scala.jdk.CollectionConverters._
 
 trait DataType {
   override def toString: String = getClass.getSimpleName.toLowerCase.stripSuffix("type$")

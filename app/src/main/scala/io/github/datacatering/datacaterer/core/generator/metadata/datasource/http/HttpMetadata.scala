@@ -8,7 +8,7 @@ import io.swagger.v3.parser.OpenAPIV3Parser
 import org.apache.log4j.Logger
 import org.apache.spark.sql.SparkSession
 
-import scala.collection.JavaConverters.mapAsScalaMapConverter
+import scala.jdk.CollectionConverters._
 
 case class HttpMetadata(name: String, format: String, connectionConfig: Map[String, String]) extends DataSourceMetadata {
 

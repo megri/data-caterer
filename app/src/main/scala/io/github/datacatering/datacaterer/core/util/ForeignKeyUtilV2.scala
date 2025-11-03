@@ -8,6 +8,7 @@ import org.apache.spark.sql.{Column, DataFrame}
 import org.apache.spark.storage.StorageLevel
 
 import scala.annotation.tailrec
+import scala.collection.compat.immutable.ArraySeq
 
 /**
  * Next-generation foreign key utility with improved performance and flexibility.
@@ -161,7 +162,7 @@ object ForeignKeyUtilV2 {
     }
 
     // Clean up temporary columns and return
-    result.select(targetDf.columns.map(col): _*)
+    result.select(ArraySeq.unsafeWrapArray(targetDf.columns.map(col)): _*)
   }
 
   /**
@@ -292,7 +293,7 @@ object ForeignKeyUtilV2 {
       }
 
       // Clean up temporary columns
-      result.select(targetDf.columns.map(col): _*)
+      result.select(ArraySeq.unsafeWrapArray(targetDf.columns.map(col)): _*)
 
     } finally {
       if (shouldCache) {
@@ -399,7 +400,7 @@ object ForeignKeyUtilV2 {
       }
 
       // Clean up temporary columns and return only original schema
-      resultDf.select(targetDf.columns.map(col): _*)
+      resultDf.select(ArraySeq.unsafeWrapArray(targetDf.columns.map(col)): _*)
 
     } finally {
       if (shouldCache) {
@@ -438,7 +439,7 @@ object ForeignKeyUtilV2 {
         }
       }
 
-      df.withColumn(parent, struct(updatedFields: _*))
+      df.withColumn(parent, struct(ArraySeq.unsafeWrapArray(updatedFields): _*))
     } else {
       // Deep nesting: recursively build struct
       updateDeepNestedFieldDistributed(df, parts, newValue)
@@ -485,7 +486,7 @@ object ForeignKeyUtilV2 {
           col(s"$basePath.${field.name}").alias(field.name)
         }
       }
-      struct(updatedFields: _*)
+      struct(ArraySeq.unsafeWrapArray(updatedFields): _*)
     } else {
       // Need to go deeper
       val currentField = remainingPath(0)
@@ -505,7 +506,7 @@ object ForeignKeyUtilV2 {
           col(s"$basePath.${field.name}").alias(field.name)
         }
       }
-      struct(updatedFields: _*)
+      struct(ArraySeq.unsafeWrapArray(updatedFields): _*)
     }
   }
 

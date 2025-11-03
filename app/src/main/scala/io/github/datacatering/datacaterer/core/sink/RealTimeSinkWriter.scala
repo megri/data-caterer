@@ -14,7 +14,7 @@ import org.apache.pekko.stream.scaladsl.Source
 import org.apache.spark.sql.{DataFrame, Dataset, Encoder, Encoders, Row, SaveMode, SparkSession}
 
 import java.time.LocalDateTime
-import scala.collection.mutable
+import scala.collection.mutable.ListBuffer
 import scala.concurrent.Await
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.duration.DurationInt
@@ -78,7 +78,7 @@ class RealTimeSinkWriter(foldersConfig: FoldersConfig)(implicit val sparkSession
     val permitsPerSecond = Math.max(rowsPerSecond.toInt, 1)
     val dataToPush = df.collect().toList
     val sinkProcessor = SinkProcessor.getConnection(format, connectionConfig, step)
-    val pushResults = new mutable.MutableList[Try[RealTimeSinkResult]]()
+    val pushResults = ListBuffer[Try[RealTimeSinkResult]]()
     val sourceResult = Source(dataToPush)
       .throttle(permitsPerSecond, 1.second)
       .runForeach(row => pushResults += Try(sinkProcessor.pushRowToSink(row)))
@@ -90,8 +90,8 @@ class RealTimeSinkWriter(foldersConfig: FoldersConfig)(implicit val sparkSession
       case Failure(exception) => throw exception
     }
     val res = sourceResult.map(_ => {
-      val CheckExceptionAndSuccess(optException, isSuccess) = checkExceptionAndSuccess(dataSourceName, format, step, count, sparkSession.createDataset(pushResults))
-      val someExp = if (optException.count() > 0) optException.head else None
+      val CheckExceptionAndSuccess(optException, isSuccess) = checkExceptionAndSuccess(dataSourceName, format, step, count, sparkSession.createDataset(pushResults.toSeq))
+      val someExp = if (optException.count() > 0) optException.head() else None
       SinkResult(dataSourceName, format, SaveMode.Append.name(), exception = someExp, isSuccess = isSuccess)
     })
     Await.result(res, 100.seconds)
@@ -113,7 +113,7 @@ class RealTimeSinkWriter(foldersConfig: FoldersConfig)(implicit val sparkSession
     val optException = saveResult.map {
       case Failure(exception) => Some(exception)
       case Success(_) => None
-    }.filter(_.isDefined).distinct
+    }.filter(_.isDefined).distinct()
     val optExceptionCount = optException.count()
 
     val isSuccess = if (optExceptionCount > 1) {
@@ -146,7 +146,7 @@ class RealTimeSinkWriter(foldersConfig: FoldersConfig)(implicit val sparkSession
     if (jsonSchema.nonEmpty) {
       LOGGER.debug(s"Schema is non-empty, saving real-time responses for validation, step-name=${step.name}")
       val parsedResult = resultJson.selectExpr(s"FROM_JSON(value, '${jsonSchema.toDDL}') AS result")
-        .selectExpr(topLevelFieldNames: _*)
+        .selectExpr(topLevelFieldNames.toSeq: _*)
       val cleanStepName = cleanValidationIdentifier(step.name)
       val filePath = s"${foldersConfig.recordTrackingForValidationFolderPath}/$cleanStepName"
       LOGGER.debug(s"Saving real-time responses for validation, step-name=$cleanStepName, file-path=$filePath")

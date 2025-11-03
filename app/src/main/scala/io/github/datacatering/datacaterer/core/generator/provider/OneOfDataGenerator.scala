@@ -42,7 +42,7 @@ object OneOfDataGenerator {
     validateMetadata(structField)
 
     override def generate: Any = {
-      cumulativeWeight.find(_._2 >= random.nextDouble) match {
+      cumulativeWeight.find(_._2 >= random.nextDouble()) match {
         case Some((value, _)) => value
         case None => oneOfValuesWithWeights.last._1
       }

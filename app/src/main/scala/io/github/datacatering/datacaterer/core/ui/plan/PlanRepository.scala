@@ -24,7 +24,7 @@ import org.apache.spark.sql.SparkSession
 import org.joda.time.{DateTime, Seconds}
 
 import java.nio.file.{Files, Path, StandardOpenOption}
-import scala.collection.JavaConverters.{asScalaIteratorConverter, iterableAsScalaIterableConverter}
+import scala.jdk.CollectionConverters._
 import scala.concurrent.{ExecutionContext, ExecutionContextExecutor, Future}
 import scala.util.{Failure, Success, Try}
 
